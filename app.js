@@ -95,7 +95,7 @@ const CHARACTERS = [
     soulDesc: "自底層崛起的沉穩強者、不講世俗規則只看生存需求、將最深沉的愛意藏進影子裡的無聲守護。",
     quote: "「我這輩子只為那半支煙而活；影子無聲，但影子從未離開過你半步。」",
     tracks: [
-      { file: "E\u0301phe\u0301me\u0300re.mp3", title: "Éphémère", duration: "01:43", durationSec: 103.1 },
+      { file: "Éphémère.mp3", title: "Éphémère", duration: "01:43", durationSec: 103.1 },
       { file: "Secret.mp3", title: "Secret", duration: "03:06", durationSec: 185.7 },
       { file: "不知疲倦.mp3", title: "不知疲倦", duration: "04:05", durationSec: 244.7 },
       { file: "周转.mp3", title: "周轉", duration: "01:36", durationSec: 96.4 },
@@ -927,7 +927,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const ch = getCharacterById(state.playingCharId);
         const track = ch.tracks[state.playingTrackIdx];
         if (track) {
-          audio.src = buildAudioSrc(ch.folder, track.file, "NFC");
+          audio.src = buildAudioSrc(ch.folder, track.file, "NFD");
           if (state.isPlaying) {
             audio.play().catch(() => {});
           }
