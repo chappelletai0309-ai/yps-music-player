@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《野菩薩》角色專屬歌單｜沉浸式原聲音樂播放器</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-overlay" aria-hidden="true"></div>
+
+  <main class="app-container">
+    <!-- Hero Header: Silver Gelatin Collage + Klein Blue Typography -->
+    <header class="hero-header">
+      <div class="hero-cover-collage" aria-hidden="true">
+        <img src="cover/shengxia.jpg" alt="" />
+        <img src="cover/dingzi.jpg" alt="" />
+        <img src="cover/guixiang.jpg" alt="" />
+        <img src="cover/meimeng.jpg" alt="" />
+        <img src="cover/shengtun.jpg" alt="" />
+        <img src="cover/yuanwang.jpg" alt="" />
+        <img src="cover/yinping.jpg" alt="" />
+        <img src="cover/kongwu.jpg" alt="" />
+      </div>
+      <div class="hero-poster-layout">
+        <div class="hero-vertical-title" aria-hidden="true">野菩薩</div>
+        <div class="hero-main-copy">
+          <div class="hero-tag">🎞️ 劇本殺《野菩薩》・八大角色專屬曲庫（預設單曲循環）</div>
+          <h1 class="hero-title">《野菩薩》角色專屬歌單</h1>
+          <p class="hero-subtitle">點選角色進入專屬歌單聆聽｜在苦難的延續中，聽見接住他們的愛與迴響</p>
+          <div class="hero-poster-credits">
+            <span>作 者｜山 山</span>
+            <span>美 術｜山 山</span>
+            <span>監 製｜木 馬　LUCCI 魚 頭</span>
+            <span>策 劃｜冰 鶴</span>
+            <span>發 行｜一 閃 工 作 室</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Filter & Search Toolbar -->
+    <section class="toolbar-section" aria-label="角色分類與曲目搜尋">
+      <div class="filter-tabs">
+        <button type="button" class="filter-tab active" data-filter="all" onclick="setGenderFilter('all')">
+          ✨ 全部角色（8 位）
+        </button>
+        <button type="button" class="filter-tab" data-filter="female" onclick="setGenderFilter('female')">
+          🌺 女性角色（盛夏・釘子・歸鄉・美夢）
+        </button>
+        <button type="button" class="filter-tab" data-filter="male" onclick="setGenderFilter('male')">
+          🌲 男性角色（生吞・遠望・銀屏・空屋）
+        </button>
+      </div>
+
+      <div class="toolbar-right">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input
+            type="text"
+            id="search-input"
+            class="search-input"
+            placeholder="搜尋角色或歌曲名稱..."
+            oninput="onSearchInput(this.value)"
+            aria-label="搜尋角色或歌曲名稱"
+          />
+          <button
+            type="button"
+            id="search-clear-btn"
+            class="search-clear-btn"
+            onclick="clearSearch()"
+            aria-label="清除搜尋"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick 8-Character Avatar Strip -->
+    <nav id="char-quick-strip" class="char-quick-strip" aria-label="快速切換角色歌單"></nav>
+
+    <!-- Overview Character Gallery Grid -->
+    <section id="overview-section" aria-label="角色歌單總覽"></section>
+
+    <!-- Active Character Playlist Stage -->
+    <section id="playlist-stage-section" style="display: none;" aria-label="角色專屬歌單曲目列表"></section>
+  </main>
+
+  <!-- Sticky Bottom Audio Player Control Panel -->
+  <aside class="player-bar" aria-label="音樂播放控制面板">
+    <audio id="main-audio" preload="metadata" loop></audio>
+
+    <div class="player-bar-inner">
+      <!-- Left: Now Playing Cover & Track Info -->
+      <div class="now-playing-info">
+        <div
+          class="np-cover-wrap"
+          onclick="openCharacterPlaylist(state.playingCharId)"
+          title="前往目前播放的角色歌單"
+        >
+          <img id="np-cover-img" src="cover/shengxia.jpg" alt="角色封面" class="np-cover-img" />
+        </div>
+        <div class="np-text-wrap">
+          <div id="np-track-title" class="np-track-title">dark snowy night</div>
+          <div
+            id="np-char-name"
+            class="np-char-name"
+            onclick="openCharacterPlaylist(state.playingCharId)"
+            title="點擊查看該角色完整歌單"
+          >
+            <span>《盛夏》專屬歌單</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center: Play / Pause / Prev / Next & Progress Bar -->
+      <div class="player-center-col">
+        <div class="transport-buttons">
+          <button
+            type="button"
+            class="ctrl-icon-btn"
+            onclick="playPrevTrack()"
+            title="上一首曲目"
+            aria-label="上一首曲目"
+          >
+            ⏮
+          </button>
+          <button
+            type="button"
+            id="ctrl-play-main"
+            class="ctrl-play-main"
+            onclick="toggleMainPlayPause()"
+            title="播放 / 暫停 (空白鍵)"
+            aria-label="播放"
+          >
+            ▶
+          </button>
+          <button
+            type="button"
+            class="ctrl-icon-btn"
+            onclick="playNextTrack()"
+            title="下一首曲目"
+            aria-label="下一首曲目"
+          >
+            ⏭
+          </button>
+        </div>
+
+        <div class="progress-bar-row">
+          <span id="time-current" class="time-label">00:00</span>
+          <input
+            type="range"
+            id="seek-slider"
+            class="seek-slider"
+            min="0"
+            max="100"
+            step="0.1"
+            value="0"
+            oninput="onSeekInput(this.value)"
+            onchange="onSeekChange(this.value)"
+            aria-label="播放進度調整"
+          />
+          <span id="time-total" class="time-label right">03:08</span>
+        </div>
+      </div>
+
+      <!-- Right: Loop Mode (Default Single Loop) & Volume Slider -->
+      <div class="player-right-col">
+        <button
+          type="button"
+          id="loop-mode-btn"
+          class="loop-mode-btn"
+          onclick="toggleLoopMode()"
+          title="點擊切換循環模式（預設為單曲循環播放）"
+        >
+          <span>🔂</span>
+          <span>單曲循環</span>
+        </button>
+
+        <div class="volume-control-group">
+          <button
+            type="button"
+            id="mute-toggle-btn"
+            class="mute-toggle-btn"
+            onclick="toggleMuteVolume()"
+            title="靜音 / 取消靜音"
+            aria-label="靜音切換"
+          >
+            🔊
+          </button>
+          <input
+            type="range"
+            id="volume-slider"
+            class="volume-slider"
+            min="0"
+            max="1"
+            step="0.01"
+            value="0.75"
+            oninput="setPlayerVolume(this.value)"
+            aria-label="音量大小調整"
+          />
+          <span id="volume-pct" class="volume-pct">75%</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Character Cover Lightbox Modal -->
+  <div id="cover-modal" class="modal-backdrop" onclick="if(event.target===this) closeCoverLightbox()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="cover-modal-title">🖼️ 角色官方封面</h3>
+        <button type="button" class="modal-close-btn" onclick="closeCoverLightbox()" aria-label="關閉視窗">✕</button>
+      </div>
+      <div class="modal-body">
+        <img id="cover-modal-img" src="" alt="角色封面大圖" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
