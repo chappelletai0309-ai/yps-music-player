@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>《野菩薩》流程控台｜主持人專屬工作台</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="host.css" />
+</head>
+<body>
+
+  <!-- ================= 密碼驗證守衛頁面 (Passcode Gate) ================= -->
+  <div id="authGate" class="auth-gate">
+    <div class="auth-box">
+      <div class="auth-badge">🔒 專屬存取限制</div>
+      <h1 class="auth-title">《野菩薩》主持人工作台</h1>
+      <p class="auth-desc">此頁面為劇本殺主持帶場專用流程控台，請輸入通行密碼解鎖。</p>
+      
+      <form id="authLoginForm" class="auth-form" onsubmit="handleLoginSubmit(event)">
+        <div class="auth-input-group">
+          <input type="password" id="authPasswordInput" class="auth-input" placeholder="請輸入主持人通行密碼" autocomplete="current-password" autofocus />
+          <div id="authErrorMsg" class="auth-error"></div>
+        </div>
+
+        <label class="auth-remember">
+          <input type="checkbox" id="rememberDeviceCheckbox" checked />
+          <span>在此裝置保持登入（下次直接進入）</span>
+        </label>
+
+        <button type="submit" class="auth-btn">解鎖進入控台</button>
+      </form>
+
+      <div class="auth-tip">
+        提示：預設通行密碼為 <code>yps888</code>（進入後可在設定中自訂修改）
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 主持人流程控台本體 (DM Master Console) ================= -->
+  <div id="consoleApp" class="console-app">
+    
+    <!-- 頂部導覽列 -->
+    <header class="top-header">
+      <div class="header-brand">
+        <span class="brand-icon">🕯️</span>
+        <h2 class="brand-title">《野菩薩》流程控台</h2>
+        <span class="brand-badge">DM CONSOLE</span>
+      </div>
+
+      <!-- 快速控場按鈕組 -->
+      <div class="quick-controls">
+        <button id="duckingBtn" class="dm-quick-btn" title="主持人說話時平滑降低音量至 20% (快捷鍵: D)">
+          🎙️ <span class="btn-text">DM 旁白壓音</span>
+        </button>
+        <button id="fadeBtn" class="dm-quick-btn" title="平滑淡出並暫停 (快捷鍵: F)">
+          🌊 <span class="btn-text">平滑淡出</span>
+        </button>
+        <button id="muteBtn" class="dm-quick-btn" title="一鍵全靜音 (快捷鍵: M)">
+          🔇 <span class="btn-text">靜音</span>
+        </button>
+      </div>
+
+      <!-- 右側動作 -->
+      <div class="header-actions">
+        <button id="settingsBtn" class="icon-btn" title="控台設定 / 修改密碼">⚙️</button>
+        <button id="lockBtn" class="icon-btn" title="立即上鎖">🔒</button>
+      </div>
+    </header>
+
+    <!-- 核心播放旗艦甲板 (Now Playing Master Bar) -->
+    <section class="master-bar">
+      <div class="master-bar-inner">
+        
+        <!-- 當前歌曲與階段資訊 -->
+        <div class="master-track-info">
+          <div class="master-track-thumb">
+            <img id="deckThumbImg" src="cover/shengxia.jpg" alt="封面" />
+          </div>
+          <div class="master-track-meta">
+            <span id="deckStageTag" class="master-stage-tag">01. 候場</span>
+            <div id="deckTitle" class="master-track-title">飞鸟各投林</div>
+            <div id="deckArtist" class="master-track-artist">林雨申 · 《野菩薩》</div>
+          </div>
+        </div>
+
+        <!-- 中央主播放控制與進度條 -->
+        <div class="master-center-controls">
+          <div class="master-buttons">
+            <button id="prevTrackBtn" class="ctrl-btn" title="上一幕">⏮</button>
+            <button id="mainPlayBtn" class="play-main-btn" title="播放 / 暫停 (Space)">▶</button>
+            <button id="nextTrackBtn" class="ctrl-btn" title="下一幕">⏭</button>
+            <button id="loopModeBtn" class="mode-badge-btn active" title="循環模式切換">
+              🔂 單曲循環
+            </button>
+          </div>
+
+          <!-- 進度條 -->
+          <div class="master-progress-row">
+            <span id="currentTimeLabel" class="time-label current">00:00</span>
+            <div id="progressBarContainer" class="progress-bar-container" title="點擊跳轉進度">
+              <div id="progressFill" class="progress-bar-fill"></div>
+            </div>
+            <span id="totalTimeLabel" class="time-label">03:03</span>
+          </div>
+        </div>
+
+        <!-- 右側音量與淡入淡出調控 -->
+        <div class="master-right-controls">
+          <div class="volume-control-box">
+            <span id="volumeIcon" class="volume-icon" title="切換靜音">🔊</span>
+            <input type="range" id="volumeSlider" class="volume-slider" min="0" max="1" step="0.01" value="0.85" />
+            <span id="volumePercentLabel" class="volume-percent">85%</span>
+          </div>
+          <div class="fade-selector-box">
+            <span>淡入淡出：</span>
+            <button class="fade-opt-btn" data-fade="0">無</button>
+            <button class="fade-opt-btn" data-fade="1.5">1.5s</button>
+            <button class="fade-opt-btn active" data-fade="2.0">2.0s</button>
+            <button class="fade-opt-btn" data-fade="3.5">3.5s</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 內容展示分區 -->
+    <main class="main-wrapper">
+      
+      <!-- 分頁標籤與搜尋 -->
+      <section class="section-tabs">
+        <div class="tabs-group">
+          <button class="tab-btn active" data-target="flowPanel">
+            📜 劇本主流程清單 <span class="tab-badge">13 幕</span>
+          </button>
+          <button class="tab-btn" data-target="charPanel">
+            🎭 角色演繹 / 沉浸曲 <span class="tab-badge">9 首</span>
+          </button>
+        </div>
+
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" class="search-input" placeholder="快速搜尋幕次、曲名、角色..." />
+        </div>
+      </section>
+
+      <!-- 標籤 1：劇本主流程 -->
+      <section id="flowPanel" class="tab-content-panel active">
+        <div id="flowListContainer" class="flow-grid">
+          <!-- 由 host.js 動態渲染 -->
+        </div>
+      </section>
+
+      <!-- 標籤 2：角色演繹與沉浸曲 -->
+      <section id="charPanel" class="tab-content-panel">
+        <div id="charGridContainer" class="char-grid">
+          <!-- 由 host.js 動態渲染 -->
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ================= 設定視窗 (Settings Modal) ================= -->
+  <div id="settingsModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">⚙️ 控台與安全設定</h3>
+        <button class="modal-close-btn" onclick="closeSettingsModal()">✕</button>
+      </div>
+
+      <div class="settings-group">
+        <label class="settings-label">舊密碼</label>
+        <input type="password" id="oldPassInput" class="settings-input" placeholder="請輸入目前密碼（預設為 yps888）" />
+      </div>
+
+      <div class="settings-group">
+        <label class="settings-label">新通行密碼</label>
+        <input type="password" id="newPassInput" class="settings-input" placeholder="請輸入 4 位以上新密碼" />
+      </div>
+
+      <div id="settingsMsg" style="font-size: 0.8rem; margin-bottom: 14px; min-height: 18px;"></div>
+
+      <button class="save-settings-btn" onclick="saveSettings()">儲存設定</button>
+    </div>
+  </div>
+
+  <!-- 浮動提示元件 (Toast) -->
+  <div id="toastMsg" class="toast-msg"></div>
+
+  <script src="host.js"></script>
+</body>
+</html>
