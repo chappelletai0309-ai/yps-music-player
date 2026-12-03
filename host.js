@@ -76,7 +76,7 @@ const MAIN_STAGES = [
     stageName: "第三幕",
     title: "Ágúst",
     artist: "Ólafur Arnalds",
-    file: "05.第三幕-Ólafur Arnalds - Ágúst.mp3",
+    file: "05.第三幕-Ólafur Arnalds - Ágúst.mp3",
     duration: "03:06",
     durationSec: 186.1,
     sceneTag: "第三幕深層閱讀・線索推動",
@@ -89,7 +89,7 @@ const MAIN_STAGES = [
     stageName: "第四幕",
     title: "Love and Glory",
     artist: "Ólafur Arnalds & Nils Frahm",
-    file: "06.第四幕-Ólafur Arnalds _ Nils Frahm - Love and Glory.mp3",
+    file: "06.第四幕-Ólafur Arnalds _ Nils Frahm - Love and Glory.mp3",
     duration: "05:26",
     durationSec: 326.8,
     sceneTag: "命運交織・暗潮洶湧",
@@ -102,7 +102,7 @@ const MAIN_STAGES = [
     stageName: "第五幕",
     title: "This Place Is a Shelter",
     artist: "Ólafur Arnalds",
-    file: "07.第五幕-Ólafur Arnalds - This Place Is a Shelter.mp3",
+    file: "07.第五幕-Ólafur Arnalds - This Place Is a Shelter.mp3",
     duration: "02:18",
     durationSec: 138.4,
     sceneTag: "避難之所・決裂邊緣",
@@ -264,25 +264,25 @@ const CHARACTER_TRACKS = [
   {
     id: "char-shengtun",
     category: "character",
-    charName: "生吞 / 沉浸",
-    title: "不知疲倦",
-    artist: "张鑫",
-    file: "张鑫 - 不知疲倦.mp3",
-    duration: "04:04",
-    durationSec: 244.7,
-    tag: "生吞・沉浸演繹",
+    charName: "生吞",
+    title: "群山之外",
+    artist: "贰佰",
+    file: "生吞-贰佰 - 群山之外.mp3",
+    duration: "04:52",
+    durationSec: 292.0,
+    tag: "生吞專屬演繹",
     coverImg: "cover/shengtun.jpg"
   },
   {
     id: "char-dingzi",
     category: "character",
-    charName: "釘子 / 沉浸",
-    title: "群山之外",
-    artist: "贰佰",
-    file: "贰佰 - 群山之外.mp3",
-    duration: "04:52",
-    durationSec: 292.0,
-    tag: "釘子・沉浸演繹",
+    charName: "釘子",
+    title: "灿",
+    artist: "旧北乐队",
+    file: "釘子-旧北乐队 - 灿.mp3",
+    duration: "06:22",
+    durationSec: 382.0,
+    tag: "釘子專屬演繹",
     coverImg: "cover/dingzi.jpg"
   }
 ];
@@ -319,6 +319,7 @@ deckB.preload = "auto";
 let activeDeck = deckA;
 let inactiveDeck = deckB;
 let fadeInterval = null;
+let consoleInitialized = false;
 
 // ================= 安全驗證模組 =================
 function getStoredPassword() {
@@ -378,8 +379,9 @@ function lockConsole() {
 }
 
 // ================= 音訊輔助函數 =================
-function buildAudioUrl(folder, fileName) {
-  return `${encodeURIComponent(folder)}/${encodeURIComponent(fileName)}`;
+function buildAudioUrl(folder, fileName, normForm = null) {
+  const f = normForm ? fileName.normalize(normForm) : fileName;
+  return `${encodeURIComponent(folder)}/${encodeURIComponent(f)}`;
 }
 
 function formatTime(seconds) {
@@ -417,6 +419,8 @@ function playTrack(track, instant = false) {
   const nextDeck = activeDeck === deckA ? deckB : deckA;
   const prevDeck = activeDeck;
 
+  nextDeck.dataset.trackFile = track.file;
+  nextDeck.dataset.unicodeFallbackTried = "false";
   nextDeck.src = buildAudioUrl(FLOW_FOLDER, track.file);
   nextDeck.currentTime = 0;
 
@@ -476,6 +480,13 @@ function resumePlayback() {
   if (!dmState.activeTrack) {
     playTrack(MAIN_STAGES[0]);
     return;
+  }
+
+  if (!activeDeck.src || activeDeck.dataset.trackFile !== dmState.activeTrack.file) {
+    activeDeck.dataset.trackFile = dmState.activeTrack.file;
+    activeDeck.dataset.unicodeFallbackTried = "false";
+    activeDeck.src = buildAudioUrl(FLOW_FOLDER, dmState.activeTrack.file);
+    activeDeck.currentTime = 0;
   }
 
   const targetVol = getTargetVolume();
@@ -626,9 +637,12 @@ function smoothVolumeAdjust(audioEl, targetVol, durationMs) {
 function initConsoleUI() {
   renderMainFlowList();
   renderCharacterGrid();
-  bindAudioEvents(deckA);
-  bindAudioEvents(deckB);
-  bindControls();
+  if (!consoleInitialized) {
+    bindAudioEvents(deckA);
+    bindAudioEvents(deckB);
+    bindControls();
+    consoleInitialized = true;
+  }
   loadSettings();
 
   // 若尚未選取歌曲，預設顯示第一首候場
@@ -757,7 +771,6 @@ function highlightActiveCard() {
 
   if (!dmState.activeTrack) return;
 
-  const activeCards = document.querySelectorAll(`[id*="${dmState.activeTrack.file}"]`);
   ALL_TRACKS.forEach(t => {
     if (t.file === dmState.activeTrack.file) {
       const card = document.getElementById(`card-${t.id}`);
@@ -791,6 +804,21 @@ function bindAudioEvents(audioObj) {
     } else {
       // 流程連播：自動跳到下一幕
       playNextTrack();
+    }
+  });
+
+  // 自動處理跨平台伺服器（GitHub Pages / Vercel / macOS）NFC / NFD 檔名編碼相容
+  audioObj.addEventListener("error", () => {
+    const fileName = audioObj.dataset.trackFile;
+    if (fileName && audioObj.dataset.unicodeFallbackTried !== "true") {
+      audioObj.dataset.unicodeFallbackTried = "true";
+      const nfdUrl = buildAudioUrl(FLOW_FOLDER, fileName, "NFD");
+      if (audioObj.src !== new URL(nfdUrl, window.location.href).href) {
+        audioObj.src = nfdUrl;
+        if (dmState.isPlaying && audioObj === activeDeck) {
+          audioObj.play().catch(e => console.warn(e));
+        }
+      }
     }
   });
 }
