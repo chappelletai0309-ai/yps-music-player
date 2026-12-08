@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>《野菩薩》流程控台｜主持人專屬工作台</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -46,16 +46,23 @@
     
     <!-- 頂部導覽列 -->
     <header class="top-header">
-      <div class="header-brand">
-        <span class="brand-icon">🕯️</span>
-        <h2 class="brand-title">《野菩薩》流程控台</h2>
-        <span class="brand-badge">DM CONSOLE</span>
+      <div class="header-row-top">
+        <div class="header-brand">
+          <span class="brand-icon">🕯️</span>
+          <h2 class="brand-title">《野菩薩》流程控台</h2>
+          <span class="brand-badge">DM</span>
+        </div>
+
+        <div class="header-actions">
+          <button id="settingsBtn" class="icon-btn" title="控台設定 / 修改密碼">⚙️</button>
+          <button id="lockBtn" class="icon-btn" title="立即上鎖">🔒</button>
+        </div>
       </div>
 
-      <!-- 快速控場按鈕組 -->
+      <!-- 快速控場按鈕組（手機單手好點設計） -->
       <div class="quick-controls">
-        <button id="duckingBtn" class="dm-quick-btn" title="主持人說話時平滑降低音量至 20% (快捷鍵: D)">
-          🎙️ <span class="btn-text">DM 旁白壓音</span>
+        <button id="duckingBtn" class="dm-quick-btn" title="主持人說話時平滑降低音量至 22% (快捷鍵: D)">
+          🎙️ <span class="btn-text">旁白壓音</span>
         </button>
         <button id="fadeBtn" class="dm-quick-btn" title="平滑淡出並暫停 (快捷鍵: F)">
           🌊 <span class="btn-text">平滑淡出</span>
@@ -63,12 +70,6 @@
         <button id="muteBtn" class="dm-quick-btn" title="一鍵全靜音 (快捷鍵: M)">
           🔇 <span class="btn-text">靜音</span>
         </button>
-      </div>
-
-      <!-- 右側動作 -->
-      <div class="header-actions">
-        <button id="settingsBtn" class="icon-btn" title="控台設定 / 修改密碼">⚙️</button>
-        <button id="lockBtn" class="icon-btn" title="立即上鎖">🔒</button>
       </div>
     </header>
 
@@ -79,10 +80,10 @@
         <!-- 當前歌曲與階段資訊 -->
         <div class="master-track-info">
           <div class="master-track-thumb">
-            <img id="deckThumbImg" src="cover/shengxia.jpg" alt="封面" />
+            <img id="deckThumbImg" src="cover/dingzi.jpg" alt="封面" />
           </div>
           <div class="master-track-meta">
-            <span id="deckStageTag" class="master-stage-tag">01. 候場</span>
+            <span id="deckStageTag" class="master-stage-tag">01. 候場入座</span>
             <div id="deckTitle" class="master-track-title">飞鸟各投林</div>
             <div id="deckArtist" class="master-track-artist">林雨申 · 《野菩薩》</div>
           </div>
@@ -103,25 +104,37 @@
           <div class="master-progress-row">
             <span id="currentTimeLabel" class="time-label current">00:00</span>
             <div id="progressBarContainer" class="progress-bar-container" title="點擊跳轉進度">
-              <div id="progressFill" class="progress-bar-fill"></div>
+              <div class="progress-bar-track">
+                <div id="progressFill" class="progress-bar-fill"></div>
+              </div>
             </div>
             <span id="totalTimeLabel" class="time-label">03:03</span>
           </div>
         </div>
 
-        <!-- 右側音量與淡入淡出調控 -->
+        <!-- 右側音量、單曲微調與淡入淡出調控 -->
         <div class="master-right-controls">
           <div class="volume-control-box">
             <span id="volumeIcon" class="volume-icon" title="切換靜音">🔊</span>
             <input type="range" id="volumeSlider" class="volume-slider" min="0" max="1" step="0.01" value="0.85" />
             <span id="volumePercentLabel" class="volume-percent">85%</span>
           </div>
-          <div class="fade-selector-box">
-            <span>淡入淡出：</span>
-            <button class="fade-opt-btn" data-fade="0">無</button>
-            <button class="fade-opt-btn" data-fade="1.5">1.5s</button>
-            <button class="fade-opt-btn active" data-fade="2.0">2.0s</button>
-            <button class="fade-opt-btn" data-fade="3.5">3.5s</button>
+
+          <div class="fine-controls-row">
+            <div class="trim-control-box" title="個別微調本首音量並自動記憶（點中間百分比可重設）">
+              <span class="trim-label">本曲微調</span>
+              <button type="button" id="trimDownBtn" class="trim-step-btn" aria-label="降低本曲音量">−</button>
+              <button type="button" id="trackTrimValue" class="trim-value-btn" title="點擊重設為 100%">100%</button>
+              <button type="button" id="trimUpBtn" class="trim-step-btn" aria-label="提高本曲音量">+</button>
+            </div>
+
+            <div class="fade-selector-box">
+              <span>過渡</span>
+              <button class="fade-opt-btn" data-fade="0">無</button>
+              <button class="fade-opt-btn" data-fade="1.5">1.5s</button>
+              <button class="fade-opt-btn active" data-fade="2.0">2s</button>
+              <button class="fade-opt-btn" data-fade="3.5">3.5s</button>
+            </div>
           </div>
         </div>
 
@@ -130,15 +143,26 @@
 
     <!-- 內容展示分區 -->
     <main class="main-wrapper">
+
+      <!-- 開團前離線快取預載列 -->
+      <section id="cacheBanner" class="cache-banner" aria-label="離線快取預載狀態">
+        <div class="cache-banner-top">
+          <div id="cacheStatusText" class="cache-status-text">⚡ 離線快取：0 / 22 首（開場前點一下防網路延遲）</div>
+          <button type="button" id="preloadAllBtn" class="cache-action-btn">📥 一鍵預載全流程</button>
+        </div>
+        <div class="cache-progress-bar">
+          <div id="cacheProgressFill" class="cache-progress-fill"></div>
+        </div>
+      </section>
       
       <!-- 分頁標籤與搜尋 -->
       <section class="section-tabs">
         <div class="tabs-group">
           <button class="tab-btn active" data-target="flowPanel">
-            📜 劇本主流程清單 <span class="tab-badge">13 幕</span>
+            📜 主流程 <span class="tab-badge">13</span>
           </button>
           <button class="tab-btn" data-target="charPanel">
-            🎭 角色演繹 / 沉浸曲 <span class="tab-badge">9 首</span>
+            🎭 角色演繹 <span class="tab-badge">9</span>
           </button>
         </div>
 
@@ -185,7 +209,18 @@
 
       <div id="settingsMsg" style="font-size: 0.8rem; margin-bottom: 14px; min-height: 18px;"></div>
 
-      <button class="save-settings-btn" onclick="saveSettings()">儲存設定</button>
+      <button class="save-settings-btn" onclick="saveSettings()">儲存密碼設定</button>
+
+      <div class="settings-divider"></div>
+
+      <div class="settings-tools">
+        <button type="button" class="secondary-settings-btn" onclick="resetAllTrackTrims()">
+          ↺ 重設全部單曲音量微調
+        </button>
+        <button type="button" class="secondary-settings-btn danger" onclick="clearOfflineAudioCache()">
+          🗑️ 清除本機離線音檔快取
+        </button>
+      </div>
     </div>
   </div>
 
